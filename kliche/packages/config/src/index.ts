@@ -36,11 +36,26 @@ const baseSchema = z.object({
 
 const apiSchema = baseSchema.extend({
   API_HOST: z.string().default('0.0.0.0'),
-  API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  /** Port d'écoute ; PORT (fourni par la plupart des hébergeurs) est utilisé à défaut. */
+  API_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  PORT: z.coerce.number().int().min(1).max(65535).optional(),
   /** Origines autorisées pour les requêtes qui modifient des données (protection CSRF). */
   TRUSTED_ORIGINS: urlList.optional(),
-  /** Faire confiance aux en-têtes X-Forwarded-* (derrière un proxy / les applications Next.js). */
-  TRUST_PROXY: booleanString.default(true),
+  /**
+   * En-têtes X-Forwarded-* : « true » (tous les proxys), « false », ou le nombre
+   * de proxys de confiance devant l'API (recommandé en production, ex. 1 quand
+   * seule l'application Studio relaie vers l'API).
+   */
+  TRUST_PROXY: z
+    .string()
+    .default('true')
+    .transform((value, context) => {
+      if (/^\d+$/.test(value)) return Number(value)
+      if (['true', '1', 'yes'].includes(value)) return true
+      if (['false', '0', 'no'].includes(value)) return false
+      context.addIssue({ code: 'custom', message: 'TRUST_PROXY doit valoir true, false ou un nombre' })
+      return z.NEVER
+    }),
   SESSION_COOKIE_SECURE: booleanString.optional(),
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   ENABLE_API_DOCS: booleanString.optional(),
@@ -85,7 +100,7 @@ export function loadApiConfig(env: Record<string, string | undefined> = process.
     databasePoolMax: raw.DATABASE_POOL_MAX,
     secretKey: raw.SECRET_KEY,
     host: raw.API_HOST,
-    port: raw.API_PORT,
+    port: raw.API_PORT ?? raw.PORT ?? 4000,
     trustProxy: raw.TRUST_PROXY,
     trustedOrigins: trustedOrigins.map((origin) => new URL(origin).origin),
     apps: {

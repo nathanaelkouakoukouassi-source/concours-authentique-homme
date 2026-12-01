@@ -39,7 +39,11 @@ export async function buildApp(deps: AppDeps, options: BuildAppOptions = {}): Pr
               req: (request) => ({ id: request.id, method: request.method, url: request.url?.split('?')[0] }),
             },
           },
-    trustProxy: config.trustProxy,
+    // Nombre de proxys de confiance : on ne croit que les n derniers relais de X-Forwarded-For.
+    trustProxy:
+      typeof config.trustProxy === 'number'
+        ? (_address: string, hop: number) => hop < (config.trustProxy as number)
+        : config.trustProxy,
     genReqId: () => randomUUID(),
     requestIdHeader: false,
     bodyLimit: 256 * 1024,

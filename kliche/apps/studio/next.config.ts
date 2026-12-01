@@ -2,11 +2,9 @@ import path from 'node:path'
 import type { NextConfig } from 'next'
 
 /**
- * L'application Studio parle à l'API centralisée via le chemin /api : Next.js
- * relaie les requêtes (même origine pour le navigateur, cookie de session
- * propre à cette application, aucun CORS à ouvrir).
+ * L'application Studio parle à l'API centrale via /api (route
+ * src/app/api/[...path]/route.ts, adresse de l'API lue à l'exécution).
  */
-const apiUrl = (process.env.API_INTERNAL_URL ?? 'http://localhost:4000').replace(/\/$/, '')
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -22,10 +20,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   transpilePackages: ['@kliche/ui', '@kliche/contracts', '@kliche/permissions'],
+  // Image Docker minimale : serveur autonome avec ses seules dépendances.
+  output: 'standalone',
+  outputFileTracingRoot: path.resolve(import.meta.dirname, '../..'),
   turbopack: { root: path.resolve(import.meta.dirname, '../..') },
-  async rewrites() {
-    return [{ source: '/api/:path*', destination: `${apiUrl}/:path*` }]
-  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },

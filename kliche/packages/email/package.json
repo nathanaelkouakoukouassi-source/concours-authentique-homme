@@ -10,6 +10,11 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
-  "dependencies": {"nodemailer":"10.6.2"},
-  "devDependencies": {"vitest":"5.1.2"}
+  "dependencies": {
+    "nodemailer": "10.6.2"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  },
+  "license": "AGPL-3.0-or-later"
 }

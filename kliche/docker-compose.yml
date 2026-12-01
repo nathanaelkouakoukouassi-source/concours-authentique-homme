@@ -1,0 +1,95 @@
+# Kliché — auto-hébergement et développement.
+#
+#   docker compose up -d                  → services d'appui pour le développement
+#                                           (PostgreSQL, boîte mail de test)
+#   docker compose --profile app up -d    → Kliché complet (API, worker, Studio) en plus
+#
+# Variables lues dans .env : SECRET_KEY (obligatoire), POSTGRES_PASSWORD,
+# APP_STUDIO_URL, SMTP_URL, EMAIL_FROM, ports (voir .env.example).
+
+x-app-env: &app-env
+  NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: postgres://kliche:${POSTGRES_PASSWORD:-kliche}@postgres:5432/kliche
+  SECRET_KEY: ${SECRET_KEY:?Définissez SECRET_KEY dans .env (openssl rand -base64 48)}
+  APP_STUDIO_URL: ${APP_STUDIO_URL:-http://localhost:3001}
+  APP_CLIENT_URL: ${APP_CLIENT_URL:-http://localhost:3002}
+  APP_ADMIN_URL: ${APP_ADMIN_URL:-http://localhost:3003}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kliche
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kliche}
+      POSTGRES_DB: kliche
+    ports:
+      - '${KLICHE_DB_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U kliche -d kliche']
+      interval: 5s
+      retries: 10
+
+  # Boîte mail de test : tous les emails envoyés sont visibles sur http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - '${KLICHE_MAIL_UI_PORT:-8025}:8025'
+      - '${KLICHE_SMTP_PORT:-1025}:1025'
+
+  migrate:
+    profiles: [app]
+    image: kliche-api:local
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    command: ['node', 'dist/migrate.js']
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+
+  api:
+    profiles: [app]
+    image: kliche-api:local
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      # Seule l'application Studio relaie vers l'API : un proxy de confiance.
+      TRUST_PROXY: '1'
+      ENABLE_API_DOCS: ${ENABLE_API_DOCS:-false}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    profiles: [app]
+    image: kliche-worker:local
+    build: { context: ., dockerfile: docker/worker.Dockerfile }
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      EMAIL_TRANSPORT: smtp
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+      EMAIL_FROM: ${EMAIL_FROM:-Kliché <no-reply@localhost>}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  studio:
+    profiles: [app]
+    image: kliche-studio:local
+    build: { context: ., dockerfile: docker/studio.Dockerfile }
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      SOURCE_CODE_URL: ${SOURCE_CODE_URL:-https://github.com/nathanaelkouakoukouassi-source/kliche}
+    ports:
+      - '${KLICHE_STUDIO_PORT:-3001}:3000'
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  postgres-data:

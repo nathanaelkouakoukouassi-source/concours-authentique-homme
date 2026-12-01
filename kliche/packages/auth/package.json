@@ -10,6 +10,13 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
-  "dependencies": {"@node-rs/argon2":"2.2.2","@kliche/database":"workspace:*","drizzle-orm":"0.45.4"},
-  "devDependencies": {"vitest":"5.1.2"}
+  "dependencies": {
+    "@node-rs/argon2": "2.2.2",
+    "@kliche/database": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  },
+  "license": "AGPL-3.0-or-later"
 }

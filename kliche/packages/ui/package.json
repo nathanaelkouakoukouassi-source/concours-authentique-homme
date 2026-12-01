@@ -16,5 +16,6 @@
   "devDependencies": {
     "@types/react": "latest",
     "react": "19.3.1"
-  }
+  },
+  "license": "AGPL-3.0-or-later"
 }

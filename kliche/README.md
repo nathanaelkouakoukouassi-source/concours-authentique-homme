@@ -1,6 +1,8 @@
 # Kliché
 
-Plateforme de gestion, de sélection, de retouche et de livraison photographique — pour les photographes et leurs clients.
+Plateforme **open source** de gestion, de sélection, de retouche et de livraison photographique — pour les photographes et leurs clients.
+
+Une solution **Danael Solutions** · Licence [AGPL-3.0-or-later](LICENSE) · [Contribuer](CONTRIBUTING.md) · [Sécurité](SECURITY.md)
 
 | Application | Public | Statut |
 |---|---|---|
@@ -13,7 +15,17 @@ avec une base **PostgreSQL** unique.
 
 ## Démarrer
 
+Essayer Kliché complet en conteneurs :
+
 ```bash
+cp .env.example .env          # définir SECRET_KEY : openssl rand -base64 48
+docker compose --profile app up -d --build      # Studio : http://localhost:3001 · emails : http://localhost:8025
+```
+
+Développer :
+
+```bash
+docker compose up -d          # PostgreSQL + boîte mail de test
 pnpm install
 cp .env.example .env    # générer SECRET_KEY : openssl rand -base64 48
 pnpm db:migrate
@@ -46,4 +58,14 @@ Détails (création des bases, variables, production) : [`documentation/06-confi
 6. [Configuration et déploiement](documentation/06-configuration-et-deploiement.md)
 7. [Tests](documentation/07-tests.md)
 8. [Identité visuelle](documentation/08-identite-visuelle.md)
-9. [Progression](documentation/PROGRESSION.md)
+9. [Hébergement](documentation/09-hebergement.md)
+10. [Progression](documentation/PROGRESSION.md)
+
+## Licence
+
+Copyright © 2026 Danael Solutions et les contributeurs de Kliché.
+
+Kliché est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la GNU Affero General Public
+License, version 3 ou (à votre choix) toute version ultérieure. Si vous proposez une version modifiée de Kliché à des
+utilisateurs via un réseau, vous devez leur donner accès au code source de cette version (lien « Code source » de l'application,
+réglable avec `NEXT_PUBLIC_SOURCE_URL`).

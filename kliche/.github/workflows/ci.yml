@@ -1,0 +1,68 @@
+# Intégration continue Kliché : chaque modification doit passer le typage, les
+# tests (PostgreSQL réel), les builds, les parcours navigateur et les images Docker.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: kliche
+          POSTGRES_PASSWORD: kliche
+          POSTGRES_DB: kliche
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U kliche" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://kliche:kliche@localhost:5432/kliche
+      TEST_DATABASE_URL: postgres://kliche:kliche@localhost:5432/kliche_test
+      SECRET_KEY: cle-de-test-ci-suffisamment-longue-pour-la-validation
+      EMAIL_TRANSPORT: file
+      EMAIL_FILE_DIR: ../../var/mail
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Base de test
+        run: PGPASSWORD=kliche psql -h localhost -U kliche -d kliche -c "CREATE DATABASE kliche_test"
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm db:migrate
+      - name: Navigateur Playwright
+        run: pnpm --filter @kliche/e2e exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        service: [api, worker, studio]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/${{ matrix.service }}.Dockerfile
+          push: false
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}

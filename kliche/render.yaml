@@ -1,0 +1,86 @@
+# Blueprint Render — instance officielle de Kliché (région Francfort).
+# Render → New → Blueprint → ce dépôt. Les valeurs « sync: false » sont
+# demandées à la création. Les photos (phase 2) sont stockées sur Cloudflare R2.
+#
+# Réseau : seule l'application Studio est publique ; l'API est un service privé
+# joignable uniquement par Studio et le worker.
+
+envVarGroups:
+  - name: kliche-commun
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: APP_STUDIO_URL
+        sync: false # ex. https://studio.kliche.app
+      - key: APP_CLIENT_URL
+        sync: false # ex. https://galerie.kliche.app
+      - key: APP_ADMIN_URL
+        sync: false # ex. https://admin.kliche.app
+
+services:
+  - type: web
+    name: kliche-studio
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerContext: .
+    dockerfilePath: ./docker/studio.Dockerfile
+    healthCheckPath: /connexion
+    envVars:
+      - key: API_INTERNAL_HOSTPORT
+        fromService:
+          type: pserv
+          name: kliche-api
+          property: hostport
+      - key: SOURCE_CODE_URL
+        value: https://github.com/nathanaelkouakoukouassi-source/kliche
+
+  - type: pserv
+    name: kliche-api
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerContext: .
+    dockerfilePath: ./docker/api.Dockerfile
+    # Migrations appliquées avant chaque mise en service d'une nouvelle version.
+    preDeployCommand: node dist/migrate.js
+    envVars:
+      - fromGroup: kliche-commun
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kliche-db
+          property: connectionString
+      - key: TRUST_PROXY
+        value: '1'
+      - key: ENABLE_API_DOCS
+        value: 'false'
+
+  - type: worker
+    name: kliche-worker
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerContext: .
+    dockerfilePath: ./docker/worker.Dockerfile
+    envVars:
+      - fromGroup: kliche-commun
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kliche-db
+          property: connectionString
+      - key: EMAIL_TRANSPORT
+        value: smtp
+      - key: SMTP_URL
+        sync: false # Brevo : smtps://IDENTIFIANT:CLE_SMTP@smtp-relay.brevo.com:465
+      - key: EMAIL_FROM
+        sync: false # ex. Kliché <no-reply@kliche.app>
+
+databases:
+  - name: kliche-db
+    databaseName: kliche
+    user: kliche
+    region: frankfurt
+    plan: basic-1gb
+    postgresMajorVersion: '16'

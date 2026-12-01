@@ -9,6 +9,9 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
-  "dependencies": {"zod":"4.6.7"},
-  "devDependencies": {}
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {},
+  "license": "AGPL-3.0-or-later"
 }

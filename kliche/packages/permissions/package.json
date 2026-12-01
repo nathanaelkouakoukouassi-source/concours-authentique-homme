@@ -11,5 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {},
-  "devDependencies": {"vitest":"5.1.2"}
+  "devDependencies": {
+    "vitest": "5.1.2"
+  },
+  "license": "AGPL-3.0-or-later"
 }

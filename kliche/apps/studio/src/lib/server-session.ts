@@ -1,8 +1,8 @@
 import 'server-only'
 import { cookies } from 'next/headers'
 import type { SessionResponse } from '@kliche/contracts'
+import { apiBaseUrl } from './runtime-config'
 
-const apiUrl = (process.env.API_INTERNAL_URL ?? 'http://localhost:4000').replace(/\/$/, '')
 
 /**
  * Lit la session côté serveur (rendu des pages protégées). La décision
@@ -11,7 +11,7 @@ const apiUrl = (process.env.API_INTERNAL_URL ?? 'http://localhost:4000').replace
 export async function getServerSession(): Promise<SessionResponse | null> {
   const cookieHeader = (await cookies()).toString()
   if (!cookieHeader) return null
-  const response = await fetch(`${apiUrl}/v1/auth/session`, {
+  const response = await fetch(`${apiBaseUrl()}/v1/auth/session`, {
     headers: { cookie: cookieHeader, accept: 'application/json' },
     cache: 'no-store',
   })

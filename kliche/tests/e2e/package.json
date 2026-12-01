@@ -10,5 +10,6 @@
     "@playwright/test": "1.63.0",
     "pg": "8.23.1",
     "@types/pg": "latest"
-  }
+  },
+  "license": "AGPL-3.0-or-later"
 }

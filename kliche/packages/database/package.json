@@ -21,5 +21,6 @@
     "@types/pg": "latest",
     "drizzle-kit": "0.31.11",
     "tsx": "4.23.15"
-  }
+  },
+  "license": "AGPL-3.0-or-later"
 }

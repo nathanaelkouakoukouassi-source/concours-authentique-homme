@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import pg from 'pg'
 
@@ -9,7 +9,7 @@ import pg from 'pg'
  */
 export default async function globalSetup() {
   const envFile = path.resolve(import.meta.dirname, '../../.env')
-  const fromFile = /^DATABASE_URL=(.+)$/m.exec(readFileSync(envFile, 'utf8'))?.[1]
+  const fromFile = existsSync(envFile) ? /^DATABASE_URL=(.+)$/m.exec(readFileSync(envFile, 'utf8'))?.[1] : undefined
   const url = process.env.DATABASE_URL ?? fromFile
   if (!url) throw new Error('DATABASE_URL introuvable')
   const client = new pg.Client({ connectionString: url })

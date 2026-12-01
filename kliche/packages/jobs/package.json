@@ -9,6 +9,10 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
-  "dependencies": {"pg-boss":"12.40.0","drizzle-orm":"0.45.4"},
-  "devDependencies": {}
+  "dependencies": {
+    "pg-boss": "12.40.0",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {},
+  "license": "AGPL-3.0-or-later"
 }

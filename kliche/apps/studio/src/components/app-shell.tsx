@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { LogOut, Menu, Pencil, Search, X } from 'lucide-react'
+import { Code2, LogOut, Menu, Pencil, Search, X } from 'lucide-react'
 import { Avatar, IconButton, Logo, Panel, cn } from '@kliche/ui'
 import { api } from '@/lib/api'
 import type { Theme } from '@/lib/theme'
@@ -75,7 +75,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-function Sidebar({ theme, onNavigate }: { theme: Theme; onNavigate?: () => void }) {
+function Sidebar({ theme, sourceUrl, onNavigate }: { theme: Theme; sourceUrl: string; onNavigate?: () => void }) {
   const session = useSession()
   const canEditStudio = useCan('studio.update')
   const { logout, pending } = useLogout()
@@ -122,12 +122,16 @@ function Sidebar({ theme, onNavigate }: { theme: Theme; onNavigate?: () => void 
             <LogOut className="size-4" aria-hidden="true" />
           </IconButton>
         </div>
+        <a href={sourceUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-2 text-[11px] text-muted hover:text-ink">
+          <Code2 className="size-3.5" aria-hidden="true" />
+          Code source · logiciel libre AGPL
+        </a>
       </div>
     </div>
   )
 }
 
-export function AppShell({ theme, children }: { theme: Theme; children: ReactNode }) {
+export function AppShell({ theme, sourceUrl, children }: { theme: Theme; sourceUrl: string; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const searchTrigger = useRef<HTMLButtonElement>(null)
@@ -161,7 +165,7 @@ export function AppShell({ theme, children }: { theme: Theme; children: ReactNod
 
       <aside className="sticky top-5 hidden h-[calc(100dvh-40px)] lg:block">
         <Panel className="h-full overflow-hidden">
-          <Sidebar theme={theme} />
+          <Sidebar theme={theme} sourceUrl={sourceUrl} />
         </Panel>
       </aside>
 
@@ -210,7 +214,7 @@ export function AppShell({ theme, children }: { theme: Theme; children: ReactNod
             <IconButton label="Fermer le menu" className="absolute right-3 top-5 z-10" onClick={() => setMenuOpen(false)}>
               <X className="size-5" aria-hidden="true" />
             </IconButton>
-            <Sidebar theme={theme} onNavigate={() => setMenuOpen(false)} />
+            <Sidebar theme={theme} sourceUrl={sourceUrl} onNavigate={() => setMenuOpen(false)} />
           </div>
         </div>
       ) : null}

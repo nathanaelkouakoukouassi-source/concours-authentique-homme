@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { KlicheIcon, KlicheWordmark, Logo, Panel } from '@kliche/ui'
+import { sourceCodeUrl } from '@/lib/runtime-config'
 
 const pillars = [
   { title: 'Importer et organiser', text: 'Prestations, clients et photos réunis dans un seul espace.' },
@@ -46,6 +47,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
           <footer className="mx-auto mt-8 flex w-full max-w-[420px] flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
             <Link href="/conditions" className="hover:text-ink">Conditions d’utilisation</Link>
             <Link href="/confidentialite" className="hover:text-ink">Confidentialité</Link>
+            <a href={sourceCodeUrl()} target="_blank" rel="noreferrer" className="hover:text-ink">Code source (AGPL)</a>
             <span className="lg:hidden">une solution Danael Solutions</span>
           </footer>
         </main>
