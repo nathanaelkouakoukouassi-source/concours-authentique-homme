@@ -1,0 +1,23 @@
+{
+  "name": "cliche",
+  "private": true,
+  "description": "Cliché — plateforme de gestion, sélection, retouche et livraison photographique",
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @cliche/api --filter @cliche/worker --filter @cliche/studio dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "test:e2e": "pnpm --filter @cliche/e2e e2e",
+    "db:generate": "pnpm --filter @cliche/database db:generate",
+    "db:migrate": "pnpm --filter @cliche/database db:migrate"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.9",
+    "typescript": "5.9.3"
+  }
+}
