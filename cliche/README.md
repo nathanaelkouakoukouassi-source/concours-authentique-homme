@@ -33,6 +33,7 @@ Détails (création des bases, variables, production) : [`documentation/06-confi
 | `pnpm build` | Builds de production |
 | `pnpm db:generate` | Génère une migration SQL après modification du schéma |
 | `pnpm db:migrate` | Applique les migrations |
+| `pnpm package:apps` | Produit une archive ZIP autonome par application dans `var/archives/` (Studio, Serveur, projet complet) |
 
 ## Documentation
 

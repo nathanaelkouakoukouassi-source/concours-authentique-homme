@@ -62,3 +62,19 @@ permanents.
 Le déploiement Vercel existant (racine du dépôt) construit uniquement l’application du concours ; `cliche/` a son propre espace
 de travail pnpm et n’est pas inclus dans ce build. Pour déployer Cliché Studio sur Vercel, créer **un nouveau projet** pointant
 sur le répertoire racine `cliche/apps/studio`.
+
+## Archives distinctes par application
+
+```bash
+pnpm package:apps            # ou : pnpm package:apps studio
+```
+
+| Archive | Contenu | Usage |
+|---|---|---|
+| `cliche-studio.zip` | Application Studio + paquets partagés côté interface (`contracts`, `permissions`, `ui`) | Déploiement indépendant de l'interface photographe (ex. projet Vercel dédié) ; nécessite l'API |
+| `cliche-serveur.zip` | API + worker + paquets serveur + documentation | Déploiement du back-end commun aux trois applications |
+| `cliche-complet.zip` | Monorepo complet, tests de bout en bout inclus | Développement |
+
+Chaque archive contient uniquement des fichiers suivis par git (aucun `.env`), un `package.json` racine adapté, un lockfile réduit
+et un README d'installation. Cliché Client (phase 3) et Cliché Administration (phase 7) seront ajoutées au script lors de leur
+développement.
