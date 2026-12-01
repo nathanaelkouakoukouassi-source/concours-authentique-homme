@@ -1,0 +1,14 @@
+{
+  "name": "@kliche/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "pg": "8.23.1",
+    "@types/pg": "latest"
+  }
+}

@@ -1,0 +1,184 @@
+/*
+ * Système de design Kliché — partagé par Studio, Client et Administration.
+ *
+ * Principes : panneaux blancs flottants aux grands rayons sur un fond vert
+ * tendre (celui de l'animation d'ouverture), graphite et rouge de la marque,
+ * bleu pour les liens et actions secondaires. Tous les contrastes de texte
+ * sont conformes WCAG AA, en clair comme en sombre.
+ *
+ * Thème : <html data-theme="light|dark|system">. « system » suit le réglage
+ * de l'appareil.
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --color-ink: #151715;
+  --color-ink-soft: #3f433f;
+  --color-muted: #6a706a;
+  --color-line: #eceeea;
+  --color-line-strong: #d9ddd6;
+  --color-paper: #e7f0e3;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f6f4;
+  --color-sand: #f0f2ee;
+  --color-on-ink: #ffffff;
+  --color-accent: #e1252f;
+  --color-accent-strong: #c8202a;
+  --color-accent-soft: #fdecec;
+  --color-on-accent: #ffffff;
+  --color-link: #2463eb;
+  --color-link-soft: #e9effd;
+  --color-success: #1d7a46;
+  --color-success-soft: #e3f3e8;
+  --color-success-vivid: #34c26b;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fbf1dc;
+  --color-danger: #c0221d;
+  --color-danger-soft: #fdebea;
+  --color-info: #2463eb;
+  --color-info-soft: #e9effd;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-panel: 28px;
+  --radius-card: 20px;
+  --shadow-panel: 0 1px 2px rgb(16 28 16 / 0.04), 0 18px 40px -24px rgb(16 28 16 / 0.28);
+  --shadow-card: 0 1px 2px rgb(16 28 16 / 0.04), 0 4px 14px -8px rgb(16 28 16 / 0.12);
+  --shadow-float: 0 12px 32px -10px rgb(16 28 16 / 0.28);
+
+  --animate-fade-in: fade-in 0.28s ease-out both;
+  --animate-rise-in: rise-in 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Fond « verre dépoli » : dégradés doux du vert Kliché (aucun flou calculé en direct). */
+    --backdrop:
+      radial-gradient(120% 90% at 0% 0%, #b8daad 0%, rgb(184 218 173 / 0) 55%),
+      radial-gradient(90% 80% at 100% 100%, #a9d39b 0%, rgb(169 211 155 / 0) 55%),
+      radial-gradient(70% 60% at 85% 10%, #f4faf1 0%, rgb(244 250 241 / 0) 60%), #e3efde;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-ink: #eef0ec;
+    --color-ink-soft: #c8cdc6;
+    --color-muted: #959d94;
+    --color-line: #2a2e2a;
+    --color-line-strong: #3a3f3a;
+    --color-paper: #0e120f;
+    --color-surface: #1a1c1a;
+    --color-surface-muted: #232623;
+    --color-sand: #262a26;
+    --color-on-ink: #151715;
+    --color-accent: #ff4b53;
+    --color-accent-strong: #ff5d64;
+    --color-accent-soft: #3a1b1d;
+    --color-on-accent: #151715;
+    --color-link: #7aa7ff;
+    --color-link-soft: #1b2640;
+    --color-success: #5fd08d;
+    --color-success-soft: #15301f;
+    --color-success-vivid: #3fcf78;
+    --color-warning: #f2b84b;
+    --color-warning-soft: #33280f;
+    --color-danger: #ff6b62;
+    --color-danger-soft: #3a1a18;
+    --color-info: #7aa7ff;
+    --color-info-soft: #1b2640;
+    --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 40px -24px rgb(0 0 0 / 0.7);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-float: 0 12px 32px -10px rgb(0 0 0 / 0.7);
+    --backdrop:
+      radial-gradient(120% 90% at 0% 0%, #1f3322 0%, rgb(31 51 34 / 0) 55%),
+      radial-gradient(90% 80% at 100% 100%, #1b2e1d 0%, rgb(27 46 29 / 0) 55%), #0e120f;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme='system'] {
+      color-scheme: dark;
+      --color-ink: #eef0ec;
+      --color-ink-soft: #c8cdc6;
+      --color-muted: #959d94;
+      --color-line: #2a2e2a;
+      --color-line-strong: #3a3f3a;
+      --color-paper: #0e120f;
+      --color-surface: #1a1c1a;
+      --color-surface-muted: #232623;
+      --color-sand: #262a26;
+      --color-on-ink: #151715;
+      --color-accent: #ff4b53;
+      --color-accent-strong: #ff5d64;
+      --color-accent-soft: #3a1b1d;
+      --color-on-accent: #151715;
+      --color-link: #7aa7ff;
+      --color-link-soft: #1b2640;
+      --color-success: #5fd08d;
+      --color-success-soft: #15301f;
+      --color-success-vivid: #3fcf78;
+      --color-warning: #f2b84b;
+      --color-warning-soft: #33280f;
+      --color-danger: #ff6b62;
+      --color-danger-soft: #3a1a18;
+      --color-info: #7aa7ff;
+      --color-info-soft: #1b2640;
+      --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 40px -24px rgb(0 0 0 / 0.7);
+      --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+      --shadow-float: 0 12px 32px -10px rgb(0 0 0 / 0.7);
+      --backdrop:
+        radial-gradient(120% 90% at 0% 0%, #1f3322 0%, rgb(31 51 34 / 0) 55%),
+        radial-gradient(90% 80% at 100% 100%, #1b2e1d 0%, rgb(27 46 29 / 0) 55%), #0e120f;
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-paper);
+  }
+  body {
+    min-height: 100dvh;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Fond fixe sur un calque dédié : pas de « background-attachment: fixed », coûteux au défilement sur mobile. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--backdrop);
+    pointer-events: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

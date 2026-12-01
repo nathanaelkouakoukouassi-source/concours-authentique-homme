@@ -1,0 +1,168 @@
+/* Animation d'ouverture Kliché — voir splash.tsx pour la chronologie. */
+.kliche-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: clamp(14px, 3vh, 28px);
+  background: var(--backdrop);
+  color: var(--color-ink);
+  cursor: pointer;
+  animation: ks-out 0.45s ease-in 4.3s forwards;
+  user-select: none;
+}
+html[data-splash='off'] .kliche-splash {
+  display: none;
+}
+.kliche-splash.is-leaving {
+  animation: ks-out 0.22s ease-in forwards;
+}
+.ks-art {
+  width: min(84vw, 560px);
+  height: auto;
+  overflow: visible;
+}
+.ks-ink {
+  fill: var(--color-ink);
+}
+.ks-square,
+.ks-stem,
+.ks-arc,
+.ks-leg,
+.ks-mark,
+.ks-glow,
+.ks-ripple,
+.ks-word-k,
+.ks-glyph,
+.ks-accent {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* 1. Le carré graphite apparaît (rebond), puis se dissout. */
+.ks-square {
+  animation:
+    ks-square-in 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) 0.1s both,
+    ks-square-out 0.6s ease-in 1.35s forwards;
+}
+@keyframes ks-square-in {
+  0% { opacity: 0; transform: scale(0.55) rotate(-9deg); }
+  45% { opacity: 0.75; }
+  70% { opacity: 1; transform: scale(1.06) rotate(1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes ks-square-out {
+  40% { opacity: 0.55; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+
+/* 2. Le monogramme se trace : fût, arc, jambe rouge. */
+.ks-stem {
+  animation: ks-stem-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) 0.38s both;
+}
+@keyframes ks-stem-in {
+  from { opacity: 0; transform: translateY(-34px); }
+}
+.ks-arc {
+  transform-origin: 0% 100%;
+  animation: ks-arc-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) 0.58s both;
+}
+@keyframes ks-arc-in {
+  from { opacity: 0; transform: rotate(-38deg); }
+}
+.ks-leg {
+  animation: ks-leg-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.88s both;
+}
+@keyframes ks-leg-in {
+  from { opacity: 0; transform: translate(16px, 16px); }
+}
+.ks-mark {
+  animation: ks-fade-out 0.24s ease-in 1.55s forwards;
+}
+@keyframes ks-fade-out {
+  to { opacity: 0; }
+}
+
+/* 3. Lumière et onde rouge. */
+.ks-glow {
+  opacity: 0;
+  animation: ks-glow 0.65s ease-out 1.25s;
+}
+@keyframes ks-glow {
+  0% { opacity: 0; transform: scale(0.4); }
+  35% { opacity: 0.75; }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+.ks-ripple {
+  opacity: 0;
+  animation: ks-ripple 0.75s ease-out 1.3s;
+}
+@keyframes ks-ripple {
+  0% { opacity: 0.9; transform: scale(0.15); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+/* 4. Le k graphite prend le relais puis glisse à sa place dans le mot. */
+.ks-word-k {
+  transform-box: view-box;
+  animation:
+    ks-k-in 0.3s ease-out 1.66s both,
+    ks-k-move 0.42s cubic-bezier(0.3, 0.7, 0.2, 1) 1.98s both;
+}
+@keyframes ks-k-in {
+  from { opacity: 0; }
+}
+@keyframes ks-k-move {
+  from { transform: translate(1165px, -23px); }
+  to { transform: translate(0, 0); }
+}
+
+/* 5. Les lettres s'écrivent (montée, du gris au graphite). */
+.ks-glyph {
+  animation: ks-glyph-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes ks-glyph-in {
+  from { opacity: 0; transform: translateY(70px); fill: #a3aba2; }
+}
+.ks-accent {
+  animation: ks-accent-in 0.36s cubic-bezier(0.3, 1.4, 0.5, 1) 2.95s both;
+}
+@keyframes ks-accent-in {
+  from { opacity: 0; transform: translate(90px, -90px); }
+}
+
+/* 6. Badge PRO et signature. */
+.ks-pro {
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  padding: 3px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  animation: ks-rise 0.4s ease-out 3.25s both;
+}
+.ks-signature {
+  position: absolute;
+  bottom: max(28px, 5vh);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-ink-soft);
+  animation: ks-rise 0.5s ease-out 3.5s both;
+}
+.ks-signature strong {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+}
+@keyframes ks-rise {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes ks-out {
+  to { opacity: 0; visibility: hidden; }
+}
