@@ -40,6 +40,8 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     () => [
       ...NAV_ITEMS.filter((item) => item.href).map((item) => ({ id: `page-${item.href}`, group: 'Pages' as const, label: item.label, run: go(item.href!) })),
       { id: 'onboarding', group: 'Pages', label: 'Configuration de l’espace', keywords: 'onboarding bienvenue', run: go('/bienvenue') },
+      { id: 'new-event', group: 'Actions', label: 'Nouvelle prestation', keywords: 'creer seance evenement mariage', run: go('/prestations/nouvelle') },
+      { id: 'new-client', group: 'Actions', label: 'Ajouter un client', keywords: 'creer nouveau contact', run: go('/clients/nouveau') },
       { id: 'profil', group: 'Paramètres', label: 'Profil professionnel', hint: 'Paramètres', keywords: 'bio instagram site', run: go('/parametres?onglet=profil') },
       { id: 'studio', group: 'Paramètres', label: 'Informations du studio', hint: 'Paramètres', keywords: 'adresse ville pays', run: go('/parametres?onglet=studio') },
       { id: 'prefs', group: 'Paramètres', label: 'Préférences et réglages des galeries', hint: 'Paramètres', keywords: 'fuseau horaire filigrane expiration', run: go('/parametres?onglet=preferences') },
@@ -64,9 +66,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   )
 
   const results = useMemo(() => {
+    const order = ['Pages', 'Paramètres', 'Actions']
     const needle = normalize(query.trim())
-    if (!needle) return commands
-    return commands.filter((command) => normalize(`${command.label} ${command.keywords ?? ''} ${command.hint ?? ''}`).includes(needle))
+    const matching = needle ? commands.filter((command) => normalize(`${command.label} ${command.keywords ?? ''} ${command.hint ?? ''}`).includes(needle)) : commands
+    return [...matching].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group))
   }, [commands, query])
 
   useEffect(() => {

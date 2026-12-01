@@ -27,5 +27,7 @@ export const auditLogs = pgTable(
     index('audit_logs_studio_created_idx').on(table.studioId, table.createdAt.desc()),
     index('audit_logs_actor_created_idx').on(table.actorUserId, table.createdAt.desc()),
     index('audit_logs_action_idx').on(table.action),
+    // Historique d'une ressource (fiche prestation, fiche client).
+    index('audit_logs_entity_idx').on(table.entityType, table.entityId, table.createdAt.desc()),
   ],
 )

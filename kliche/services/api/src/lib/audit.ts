@@ -24,6 +24,15 @@ export type AuditAction =
   | 'onboarding.completed'
   | 'onboarding.dismissed'
   | 'onboarding.resumed'
+  | 'client.created'
+  | 'client.updated'
+  | 'client.deleted'
+  | 'event.created'
+  | 'event.updated'
+  | 'event.status_changed'
+  | 'event.clients_updated'
+  | 'event.finance_updated'
+  | 'event.deleted'
 
 export interface AuditEntry {
   action: AuditAction
@@ -59,4 +68,7 @@ export const DASHBOARD_ACTIVITY_ACTIONS: AuditAction[] = [
   'profile.updated',
   'studio.updated',
   'onboarding.completed',
+  'client.created',
+  'event.created',
+  'event.status_changed',
 ]

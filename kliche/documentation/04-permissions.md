@@ -44,7 +44,7 @@ Source : `packages/permissions/src/index.ts`.
 | `analytics.read` | ✔ | ✔ | | | | ✔ |
 | `storage.read` | ✔ | ✔ | | | | |
 
-Permissions effectivement contrôlées en Phase 1 : `studio.read`, `studio.update`, `dashboard.read`. Les autres sont déclarées
+Permissions effectivement contrôlées : `studio.read`, `studio.update`, `dashboard.read` (phase 1) ; `clients.read`, `clients.write`, `events.read`, `events.read.all`, `events.write`, `events.finance.read` (phase 2a). Les autres sont déclarées
 pour concevoir les rôles dès maintenant ; chacune sera branchée sur l’API avec le module correspondant.
 
 ## Rôles de la plateforme (application Administration, Phase 7)

@@ -165,15 +165,14 @@ describe('studio et permissions', () => {
 })
 
 describe('onboarding', () => {
-  it('état initial : 8 étapes, 2 indisponibles', async () => {
+  it('état initial : 8 étapes, le logo reste indisponible', async () => {
     const { client } = await registerUser(ctx)
     const state = (await client.get('/v1/onboarding')).json()
     expect(state.steps).toHaveLength(8)
     expect(state.steps.filter((step: { status: string }) => step.status === 'unavailable').map((step: { key: string }) => step.key)).toEqual([
       'logo',
-      'first_event',
     ])
-    expect(state).toMatchObject({ nextStep: 'welcome', completedCount: 0, availableCount: 6, percent: 0, completed: false })
+    expect(state).toMatchObject({ nextStep: 'welcome', completedCount: 0, availableCount: 7, percent: 0, completed: false })
   })
 
   it('vérifie les prérequis côté serveur', async () => {
@@ -208,8 +207,11 @@ describe('onboarding', () => {
     await client.post('/v1/onboarding/steps/photography_types/complete')
     await client.post('/v1/onboarding/steps/studio/complete')
     await client.post('/v1/onboarding/steps/preferences/skip')
-    const last = (await client.post('/v1/onboarding/steps/dashboard_tour/complete')).json()
-    expect(last).toMatchObject({ completed: true, percent: 100, nextStep: null, completedCount: 6 })
+    await client.post('/v1/onboarding/steps/dashboard_tour/complete')
+    const beforeEvent = (await client.post('/v1/onboarding/steps/first_event/complete'))
+    expect(beforeEvent.statusCode).toBe(409) // aucune prestation encore
+    const last = (await client.post('/v1/onboarding/steps/first_event/skip')).json()
+    expect(last).toMatchObject({ completed: true, percent: 100, nextStep: null, completedCount: 7 })
     expect(last.completedAt).not.toBeNull()
     expect(last.steps.find((step: { key: string }) => step.key === 'preferences').status).toBe('skipped')
 
@@ -232,8 +234,12 @@ describe('tableau de bord', () => {
     expect(dashboard.account).toMatchObject({ firstName: 'Awa', emailVerified: false, activeSessions: 2 })
     expect(dashboard.team.activeMembers).toBe(1)
     expect(dashboard.onboarding.percent).toBe(0)
-    // Aucun module de phase ultérieure ne renvoie de chiffre.
-    expect(dashboard.modules.every((module: { status: string }) => module.status === 'planned')).toBe(true)
+    // Seuls les modules livrés (prestations, clients) sont disponibles ; les autres ne renvoient aucun chiffre.
+    expect(dashboard.modules.filter((module: { status: string }) => module.status === 'available').map((module: { key: string }) => module.key)).toEqual(['events', 'clients'])
+    expect(dashboard.indicators).toEqual({
+      events: { total: 0, upcoming: 0, inProgress: 0, completed: 0, thisMonth: 0 },
+      clients: { total: 0, newThisMonth: 0 },
+    })
     expect(dashboard.activity.map((item: { action: string }) => item.action)).toEqual(['account.created'])
     expect(dashboard.profile.missing).toContain('Adresse email vérifiée')
   })

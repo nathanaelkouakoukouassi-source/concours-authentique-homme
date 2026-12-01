@@ -1,10 +1,10 @@
-import { eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import {
   ONBOARDING_STEPS,
   type OnboardingState,
   type OnboardingStepKey,
 } from '@kliche/contracts'
-import { photographerProfiles, studios, userOnboarding, type Executor } from '@kliche/database'
+import { events, photographerProfiles, studios, userOnboarding, type Executor } from '@kliche/database'
 import { audit } from '../../lib/audit'
 import { errors } from '../../lib/errors'
 
@@ -65,6 +65,14 @@ async function assertStepPrerequisites(db: Executor, step: OnboardingStepKey, ct
     if (step === 'photography_types' && profile.specialties.length === 0) {
       throw errors.precondition('Choisissez au moins un type de photographie.')
     }
+  }
+  if (step === 'first_event') {
+    const [event] = await db
+      .select({ id: events.id })
+      .from(events)
+      .where(and(eq(events.studioId, ctx.studioId), isNull(events.deletedAt)))
+      .limit(1)
+    if (!event) throw errors.precondition('Créez votre première prestation pour valider cette étape.')
   }
   if (step === 'studio') {
     const [studio] = await db.select().from(studios).where(eq(studios.id, ctx.studioId)).limit(1)

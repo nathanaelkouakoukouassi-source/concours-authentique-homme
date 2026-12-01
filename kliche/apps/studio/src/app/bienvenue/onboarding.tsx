@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, Lock } from 'lucide-react'
-import type { OnboardingState, OnboardingStepKey, PhotographerProfile, PhotographyType, Studio } from '@kliche/contracts'
-import { Alert, Button, Logo, Panel, ProgressBar, Spinner, buttonClasses, cn } from '@kliche/ui'
+import { PHOTOGRAPHY_TYPES, type OnboardingState, type OnboardingStepKey, type PhotographerProfile, type PhotographyType, type Studio } from '@kliche/contracts'
+import { Alert, Button, Field, Input, Logo, Panel, ProgressBar, Select, Spinner, buttonClasses, cn } from '@kliche/ui'
 import { PreferencesForm } from '@/components/forms/preferences-form'
 import { ProfileForm } from '@/components/forms/profile-form'
 import { SpecialtiesPicker } from '@/components/forms/specialties-picker'
@@ -45,6 +45,60 @@ function StepFrame({ eyebrow, title, intro, children }: { eyebrow: string; title
 
 function StepActions({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-6">{children}</div>
+}
+
+/** Création rapide de la première prestation (nom, type, date) depuis l'onboarding. */
+function FirstEventForm({ onCreated, defaultType }: { onCreated: () => Promise<void>; defaultType: string }) {
+  const [values, setValues] = useState({ title: '', type: defaultType, eventDate: '' })
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setError(null)
+    if (values.title.trim().length < 2 || !values.eventDate) {
+      setError('Indiquez un nom (2 caractères minimum) et une date.')
+      return
+    }
+    setPending(true)
+    try {
+      await api('/v1/events', { body: { ...values, title: values.title.trim() } })
+      await onCreated()
+    } catch (reason) {
+      setError(errorMessage(reason))
+    } finally {
+      setPending(false)
+    }
+  }
+  return (
+    <form onSubmit={submit} noValidate className="space-y-5 rounded-2xl bg-surface-muted p-5">
+      {error ? <Alert tone="danger">{error}</Alert> : null}
+      <Field label="Nom de la prestation" required>
+        {(props) => <Input {...props} placeholder="Ex. Portrait de famille Kouamé" value={values.title} onChange={(event) => setValues({ ...values, title: event.target.value })} />}
+      </Field>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field label="Type" required>
+          {(props) => (
+            <Select {...props} value={values.type} onChange={(event) => setValues({ ...values, type: event.target.value })}>
+              {PHOTOGRAPHY_TYPES.map((type) => (
+                <option key={type.key} value={type.key}>
+                  {type.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label="Date" required>
+          {(props) => <Input {...props} type="date" value={values.eventDate} onChange={(event) => setValues({ ...values, eventDate: event.target.value })} />}
+        </Field>
+      </div>
+      <p className="text-xs text-muted">Vous compléterez les clients, le lieu et les informations commerciales depuis la fiche de la prestation.</p>
+      <div className="flex justify-end">
+        <Button type="submit" size="lg" loading={pending}>
+          Créer ma première prestation
+        </Button>
+      </div>
+    </form>
+  )
 }
 
 export function Onboarding() {
@@ -289,6 +343,24 @@ export function Onboarding() {
                   </StepActions>
                 </>
               )}
+            </StepFrame>
+          ) : null}
+
+          {current === 'first_event' ? (
+            <StepFrame eyebrow={`Étape ${position} sur ${total}`} title="Votre première prestation" intro="Une prestation regroupe une séance ou un événement : ses clients, son lieu, puis bientôt ses galeries et ses livraisons.">
+              <FirstEventForm
+                defaultType={specialties[0] ?? 'wedding'}
+                onCreated={async () => {
+                  const state = await api<OnboardingState>('/v1/onboarding')
+                  setData((previous) => (previous ? { ...previous, state } : previous))
+                  setCurrent(state.completed ? 'done' : (nextAfter(state, 'first_event') ?? 'done'))
+                }}
+              />
+              <div className="flex justify-end">
+                <Button variant="ghost" onClick={() => mark('first_event', 'skip')} loading={busy === 'skip:first_event'}>
+                  Plus tard
+                </Button>
+              </div>
             </StepFrame>
           ) : null}
 

@@ -44,6 +44,11 @@ test('parcours complet : inscription, onboarding, vérification, connexion, mot 
   await expect(page.getByRole('heading', { name: 'Votre tableau de bord' })).toBeVisible()
   await page.getByRole('button', { name: 'J’ai compris' }).click()
 
+  await expect(page.getByRole('heading', { name: 'Votre première prestation' })).toBeVisible()
+  await page.getByLabel('Nom de la prestation').fill('Portrait de famille Kouamé')
+  await page.getByLabel(/^Date\s*\*?$/).fill('2027-01-16')
+  await page.getByRole('button', { name: 'Créer ma première prestation' }).click()
+
   await expect(page.getByRole('heading', { name: 'Votre espace est configuré' })).toBeVisible()
   await page.getByRole('link', { name: 'Accéder au tableau de bord' }).click()
 
@@ -66,8 +71,10 @@ test('parcours complet : inscription, onboarding, vérification, connexion, mot 
 
   // Navigation : modules à venir non cliquables.
   const nav = page.getByRole('navigation', { name: 'Navigation principale' })
-  await expect(nav.getByRole('link')).toHaveCount(2)
-  await expect(nav.locator('[aria-disabled="true"]', { hasText: 'Prestations' })).toBeVisible()
+  await expect(nav.getByRole('link')).toHaveCount(4)
+  await expect(nav.locator('[aria-disabled="true"]', { hasText: 'Galeries' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Portrait de famille Kouamé/ })).toBeVisible()
+  await expect(page.getByText('Prestation créée : Portrait de famille Kouamé')).toBeVisible()
 
   // Paramètres → sécurité : un appareil.
   await page.getByRole('link', { name: 'Paramètres' }).click()

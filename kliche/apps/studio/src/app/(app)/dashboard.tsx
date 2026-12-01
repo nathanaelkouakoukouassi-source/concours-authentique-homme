@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowRight, Building2, CircleDashed, Mail, Monitor, RotateCw, ShieldCheck, Smartphone, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowRight, Building2, CalendarPlus, CalendarRange, CircleDashed, Mail, Monitor, RotateCw, ShieldCheck, Smartphone, Sparkles, Trash2, UserPlus } from 'lucide-react'
 import type { DashboardResponse, DeviceSession } from '@kliche/contracts'
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Chip, IconButton, PillGauge, RadialGauge, Skeleton, buttonClasses } from '@kliche/ui'
 import { PageHeader } from '@/components/app-shell'
-import { useSession } from '@/components/session-context'
+import { DateBlock, StatusBadge, eventSubtitle } from '@/components/event-bits'
+import { useCan, useSession } from '@/components/session-context'
 import { api, errorMessage } from '@/lib/api'
 import { activityLabel, formatDate, formatDateTime, formatRelative } from '@/lib/format'
 
@@ -255,7 +256,7 @@ function ModulesCard({ modules }: { modules: DashboardResponse['modules'] }) {
       <CardHeader title="Bientôt dans Kliché" description="Les indicateurs apparaîtront ici avec vos vraies données." />
       <CardBody>
         <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
-          {modules.map((module) => (
+          {modules.filter((module) => module.status === 'planned').map((module) => (
             <li key={module.key} className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted px-3 py-2 text-[13px] text-ink-soft">
               <span className="flex min-w-0 items-center gap-2">
                 <CircleDashed className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
@@ -270,8 +271,58 @@ function ModulesCard({ modules }: { modules: DashboardResponse['modules'] }) {
   )
 }
 
+function StatTile({ label, value, href, tone }: { label: string; value: number; href: string; tone: string }) {
+  return (
+    <Link href={href} className="group block rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)] transition-colors hover:bg-surface-muted">
+      <p className="flex items-center gap-2 text-[13px] text-muted">
+        <span aria-hidden="true" className={`size-2 rounded-full ${tone}`} />
+        {label}
+      </p>
+      <p className="mt-2 text-3xl font-semibold tracking-tight text-ink">{value}</p>
+    </Link>
+  )
+}
+
+function UpcomingCard({ events }: { events: DashboardResponse['upcomingEvents'] }) {
+  return (
+    <Card className="flex h-full flex-col">
+      <CardHeader
+        icon={<CalendarRange className="size-4" />}
+        title="Prochaines prestations"
+        action={
+          <Link href="/prestations?periode=upcoming" className="text-[13px] font-medium text-link hover:underline">
+            Tout voir
+          </Link>
+        }
+      />
+      <CardBody className="flex-1">
+        {events.length === 0 ? (
+          <p className="text-sm text-muted">Aucune prestation à venir.</p>
+        ) : (
+          <ul className="space-y-2">
+            {events.map((event) => (
+              <li key={event.id}>
+                <Link href={`/prestations/${event.id}`} className="flex items-center gap-3 rounded-2xl border border-line p-2.5 pr-4 transition-colors hover:bg-surface-muted">
+                  <DateBlock date={event.eventDate} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink">{event.title}</p>
+                    <p className="truncate text-xs text-muted">{eventSubtitle(event)}</p>
+                  </div>
+                  <StatusBadge status={event.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardBody>
+    </Card>
+  )
+}
+
 export function Dashboard() {
   const session = useSession()
+  const canCreateEvent = useCan('events.write')
+  const canCreateClient = useCan('clients.write')
   const timeZone = session.user.preferences.timezone
   const now = useNow()
   const [data, setData] = useState<Data | null>(null)
@@ -305,8 +356,18 @@ export function Dashboard() {
         title={`Bonjour ${session.user.firstName}`}
         description={`Aujourd’hui, ${today}`}
         action={
-          <div className="flex items-center gap-2 text-[13px] text-muted">
-            {data ? <span role="status">Mis à jour {formatRelative(new Date(data.loadedAt).toISOString(), now)}</span> : null}
+          <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+            {canCreateEvent ? (
+              <Link href="/prestations/nouvelle" className={buttonClasses('primary', 'sm')}>
+                <CalendarPlus className="size-3.5" aria-hidden="true" /> Nouvelle prestation
+              </Link>
+            ) : null}
+            {canCreateClient ? (
+              <Link href="/clients/nouveau" className={buttonClasses('secondary', 'sm')}>
+                <UserPlus className="size-3.5" aria-hidden="true" /> Ajouter un client
+              </Link>
+            ) : null}
+            {data ? <span role="status" className="ml-1">Mis à jour {formatRelative(new Date(data.loadedAt).toISOString(), now)}</span> : null}
             <Button variant="soft" size="sm" onClick={() => void load()} loading={refreshing} icon={<RotateCw className="size-3.5" aria-hidden="true" />}>
               Actualiser
             </Button>
@@ -336,7 +397,24 @@ export function Dashboard() {
       ) : (
         <div className="grid animate-fade-in grid-cols-1 gap-4 lg:grid-cols-12">
           {error ? <Alert tone="danger" className="lg:col-span-12">{error}</Alert> : null}
-          <div className="lg:col-span-4">
+          {data.dashboard.indicators.events ? (
+            <>
+              <div className="grid grid-cols-2 gap-4 lg:col-span-12 lg:grid-cols-4">
+                <StatTile label="Prestations à venir" value={data.dashboard.indicators.events.upcoming} href="/prestations?periode=upcoming" tone="bg-link" />
+                <StatTile label="En cours" value={data.dashboard.indicators.events.inProgress} href="/prestations?periode=in_progress" tone="bg-warning" />
+                <StatTile label="Terminées" value={data.dashboard.indicators.events.completed} href="/prestations?periode=completed" tone="bg-success-vivid" />
+                {data.dashboard.indicators.clients ? (
+                  <StatTile label="Clients" value={data.dashboard.indicators.clients.total} href="/clients" tone="bg-accent" />
+                ) : (
+                  <StatTile label="Ce mois-ci" value={data.dashboard.indicators.events.thisMonth} href="/prestations?periode=all" tone="bg-accent" />
+                )}
+              </div>
+              <div className="lg:col-span-8">
+                <UpcomingCard events={data.dashboard.upcomingEvents} />
+              </div>
+            </>
+          ) : null}
+          <div className={data.dashboard.indicators.events ? 'lg:col-span-4' : 'lg:col-span-4'}>
             <SetupCard onboarding={data.dashboard.onboarding} />
           </div>
           <div className="flex flex-col gap-4 lg:col-span-4">
@@ -346,10 +424,10 @@ export function Dashboard() {
           <div className="lg:col-span-4">
             <DevicesCard devices={data.devices} lastLoginAt={data.dashboard.account.lastLoginAt} timeZone={timeZone} onChanged={() => void load()} />
           </div>
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-4">
             <ProfileCard profile={data.dashboard.profile} />
           </div>
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-8">
             <ActivityCard activity={data.dashboard.activity} timeZone={timeZone} />
           </div>
           <div className="lg:col-span-4">

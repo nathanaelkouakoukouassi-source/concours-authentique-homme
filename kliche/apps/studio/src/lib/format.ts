@@ -37,6 +37,12 @@ export function activityLabel(action: string, metadata: Record<string, unknown>)
       return 'Informations du studio mises à jour'
     case 'onboarding.completed':
       return 'Configuration initiale terminée'
+    case 'client.created':
+      return 'Nouveau client ajouté'
+    case 'event.created':
+      return metadata.title ? `Prestation créée : ${metadata.title}` : 'Prestation créée'
+    case 'event.status_changed':
+      return metadata.title ? `${metadata.title} : statut mis à jour` : 'Statut d’une prestation mis à jour'
     default:
       return action
   }

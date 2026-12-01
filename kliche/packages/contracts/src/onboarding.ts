@@ -13,7 +13,7 @@ export const ONBOARDING_STEPS = [
   { key: 'logo', title: 'Votre logo', skippable: true, available: false, availableIn: 'Phase 2 — module Stockage' },
   { key: 'preferences', title: 'Vos préférences', skippable: true, available: true },
   { key: 'dashboard_tour', title: 'Votre tableau de bord', skippable: true, available: true },
-  { key: 'first_event', title: 'Votre première prestation', skippable: true, available: false, availableIn: 'Phase 2 — module Prestations' },
+  { key: 'first_event', title: 'Votre première prestation', skippable: true, available: true },
 ] as const satisfies readonly {
   key: string
   title: string

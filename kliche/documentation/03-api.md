@@ -44,6 +44,25 @@
 | POST | `/v1/onboarding/dismiss` · `/resume` | studio | Terminer plus tard / reprendre |
 | GET | `/v1/dashboard` | `dashboard.read` | Données réelles ; modules non livrés signalés `planned`, sans chiffre |
 
+## Points d'accès livrés (phase 2a)
+
+| Méthode | Chemin | Permission | Description |
+|---|---|---|---|
+| GET | `/v1/clients` | `clients.read` | Liste, recherche (nom, email, chiffres du téléphone), tri par nom ou date, pagination par curseur, total |
+| POST | `/v1/clients` | `clients.write` | Création ; 409 `DUPLICATE_SUSPECTED` avec les candidats, sauf `force: true` |
+| GET | `/v1/clients/:id` | `clients.read` | Fiche + prestations liées (visibles par ce membre) |
+| GET | `/v1/clients/:id/history` | `clients.read` | Historique |
+| PATCH / DELETE | `/v1/clients/:id` | `clients.write` | Modification ; suppression logique |
+| GET | `/v1/events` | `events.read` | Liste par période (`upcoming`, `in_progress`, `completed`, `cancelled`, `all`), type, recherche, client ; compteurs par période ; curseur |
+| POST | `/v1/events` | `events.write` | Création avec clients et rôles ; créateur attribué ; valide l'étape d'onboarding « première prestation » |
+| GET | `/v1/events/:id` · `/history` | `events.read` | Fiche (finances seulement avec `events.finance.read`), historique |
+| PATCH | `/v1/events/:id` | `events.write` | Informations et statut (changement de statut journalisé avec ancien / nouveau) |
+| PUT | `/v1/events/:id/clients` | `events.write` | Remplace les clients (même studio, sans doublon) |
+| PUT | `/v1/events/:id/finance` | `events.write` + `events.finance.read` | Devise, budget, montant, acompte (≤ montant), notes ; solde calculé |
+| DELETE | `/v1/events/:id` | `events.write` | Suppression logique |
+
+Sans `events.read.all`, toutes ces routes se limitent aux prestations attribuées au membre (une prestation non attribuée répond 404).
+
 ## Limites de débit (partagées entre instances, en base)
 
 | Règle | Limite |

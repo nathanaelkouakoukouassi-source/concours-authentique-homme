@@ -8,7 +8,9 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler, type ZodTyp
 import type { App, AppDeps } from './context'
 import { accountRoutes } from './modules/account/routes'
 import { authRoutes } from './modules/auth/routes'
+import { clientRoutes } from './modules/clients/routes'
 import { dashboardRoutes } from './modules/dashboard/routes'
+import { eventRoutes } from './modules/events/routes'
 import { healthRoutes } from './modules/health'
 import { onboardingRoutes } from './modules/onboarding/routes'
 import { registerSecurity } from './plugins/security'
@@ -92,6 +94,8 @@ export async function buildApp(deps: AppDeps, options: BuildAppOptions = {}): Pr
   await app.register(accountRoutes(deps), { prefix: '/v1' })
   await app.register(onboardingRoutes(deps), { prefix: '/v1/onboarding' })
   await app.register(dashboardRoutes(deps), { prefix: '/v1/dashboard' })
+  await app.register(clientRoutes(deps), { prefix: '/v1/clients' })
+  await app.register(eventRoutes(deps), { prefix: '/v1/events' })
 
   return app
 }

@@ -9,6 +9,8 @@ export class ApiError extends Error {
     message: string,
     readonly details: { path: string; message: string }[] = [],
     readonly retryAfterSeconds?: number,
+    /** Corps d'erreur complet (ex. candidats d'un doublon possible). */
+    readonly raw: Record<string, unknown> = {},
   ) {
     super(message)
     this.name = 'ApiError'
@@ -20,7 +22,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, options: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, options: { method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; body?: unknown } = {}): Promise<T> {
   const method = options.method ?? (options.body === undefined ? 'GET' : 'POST')
   let response: Response
   try {
@@ -43,6 +45,7 @@ export async function api<T>(path: string, options: { method?: 'GET' | 'POST' | 
       error?.message ?? 'Une erreur inattendue est survenue.',
       error?.details ?? [],
       error?.retryAfterSeconds,
+      error ?? {},
     )
   }
   return payload as T

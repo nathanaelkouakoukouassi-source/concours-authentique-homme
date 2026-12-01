@@ -46,12 +46,24 @@ rate_limit_buckets (technique)
 - `studio_members.role` + `permissions` → `role_id` vers `studio_roles` (rôles personnalisables, §20.2).
 - Ajouts : `sessions`, `auth_tokens`, `rate_limit_buckets`, `user_onboarding`, nécessaires à l’authentification et à l’onboarding.
 
-## 3. Modèle cible des phases suivantes (conception, non encore migré)
+## 3. Tables livrées en phase 2a (migration `0001_clients_prestations`)
+
+| Table | Rôle | Contraintes et index notables |
+|---|---|---|
+| `clients` | Base clients du studio | `phone_digits` **colonne générée** (chiffres seuls) pour rapprocher les formats ; index trigramme (`pg_trgm`) pour la recherche ; email normalisé (`CHECK`) ; suppression logique |
+| `events` | Prestations | statut (11 valeurs du cahier des charges) ; index `(studio_id, event_date desc, id)` pour la pagination ; index trigramme sur le titre |
+| `event_clients` | Clients d'une prestation, avec rôle et ordre | **clés étrangères composites** `(event_id, studio_id)` et `(client_id, studio_id)` : impossible de lier une prestation à un client d'un autre studio |
+| `event_members` | Membres attribués | sans `events.read.all`, un membre ne voit que ses prestations ; le créateur est attribué automatiquement |
+| `event_finances` | Budget, montant, acompte (unités mineures de la devise), notes | table séparée, lue seulement avec `events.finance.read` ; montants positifs (`CHECK`) ; jamais journalisés |
+
+Détection des doublons de clients (jamais de fusion automatique) : même email, mêmes 8 derniers chiffres de téléphone, ou
+similarité de nom ≥ 0,6 (`similarity()` de `pg_trgm`). L'historique d'une fiche (client ou prestation) provient du journal d'audit
+(index `(entity_type, entity_id, created_at desc)`).
+
+## 4. Modèle cible des phases suivantes (conception, non encore migré)
 
 | Phase | Tables | Notes de conception |
 |---|---|---|
-| 2 | `clients` | `studio_id`, index trigramme (`pg_trgm`) sur nom/email/téléphone pour la recherche et la **détection de doublons sans fusion automatique** (§8.4) |
-| 2 | `events` (prestations), `event_clients`, `event_members` | `event_members` = attribution aux photographes/retoucheurs (permissions limitées aux ressources attribuées) ; montants dans `event_finances` séparée (jamais exposée au client) |
 | 2 | `photos`, `photo_versions` | `photo_versions.version_type` (`original`, `thumbnail`, `preview`, `watermarked`, `retouched`) ; unique `(photo_id, version_type, revision)` ; `checksum` SHA-256 + index `(studio_id, checksum)` pour les doublons |
 | 2 | `galleries`, `gallery_photos`, `gallery_clients` | `gallery_photos.position` ; permissions de galerie en colonnes typées (téléchargement, sélection, quota, filigrane, expiration) |
 | 2 | `uploads` | suivi des imports (statut, octets reçus, identifiant d’envoi multipart S3) pour la reprise |

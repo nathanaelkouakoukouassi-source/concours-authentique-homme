@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { eventSummarySchema } from './events'
 import { onboardingStateSchema } from './onboarding'
 
 /**
@@ -50,5 +51,13 @@ export const dashboardResponseSchema = z.object({
     }),
   ),
   activity: z.array(activityItemSchema),
+  /** Indicateurs des modules livrés (null si le rôle ne donne pas accès au module). */
+  indicators: z.object({
+    events: z
+      .object({ total: z.number().int(), upcoming: z.number().int(), inProgress: z.number().int(), completed: z.number().int(), thisMonth: z.number().int() })
+      .nullable(),
+    clients: z.object({ total: z.number().int(), newThisMonth: z.number().int() }).nullable(),
+  }),
+  upcomingEvents: z.array(eventSummarySchema),
 })
 export type DashboardResponse = z.infer<typeof dashboardResponseSchema>

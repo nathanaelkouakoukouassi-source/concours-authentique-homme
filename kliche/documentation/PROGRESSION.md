@@ -4,8 +4,10 @@
 |---|---|---|
 | 0 | Analyse de l’existant | ✅ Terminée — voir `00-analyse-existant.md` |
 | **1** | **Fondations : architecture, base de données, authentification, permissions, profil, onboarding, tableau de bord** | ✅ **Livrée** |
-| **1 bis** | **Identité Kliché : logo et déclinaisons, animation d'ouverture, nouvelle interface (maquette de référence), thèmes clair/sombre, recherche, application installable** | ✅ **Livrée — en attente de validation** |
-| 2 | Activité : prestations, clients, galeries, Studio Photo (import), stockage | À faire |
+| **1 bis** | **Identité Kliché : logo et déclinaisons, animation d'ouverture, nouvelle interface (maquette de référence), thèmes clair/sombre, recherche, application installable** | ✅ Livrée |
+| 1 ter | Open source et hébergement : AGPL-3.0, Docker, Render, intégration continue | ✅ Livrée |
+| **2a** | **Clients et prestations** : base clients (recherche, doublons signalés), prestations (statuts, clients multiples avec rôles, finances séparées, attribution), fiches et historiques, indicateurs réels du tableau de bord | ✅ **Livrée — en attente de validation** |
+| 2b | Stockage (Cloudflare R2 / S3), import des photos (reprise), traitement d'images, galeries | À faire |
 | 3 | Galerie client : accès, consultation, sélection, commentaires, validation | À faire |
 | 4 | Retouche : réception, téléchargement, statuts, versions, galerie finale | À faire |
 | 5 | Livraison : téléchargements, ZIP, QR code, expiration, notifications | À faire |
@@ -35,9 +37,10 @@
 - Kliché est une **application web open source**, utilisée par plusieurs photographes dès le départ : l'architecture reste
   indépendante de tout fournisseur (PostgreSQL standard, stockage compatible S3, SMTP standard) pour pouvoir être auto-hébergée.
 
-## Points à valider avant la Phase 2
+- Licence **AGPL-3.0-or-later** ; hébergement **Render** (Francfort) ; photos sur **Cloudflare R2** ; emails **Brevo** (voir 09-hebergement).
 
-1. **Dépôt dédié** `kliche` (le code est encore dans `kliche/` à l'intérieur du dépôt du concours) — nécessaire pour publier en open source.
-2. **Licence open source** : AGPL-3.0 (recommandée : toute version modifiée proposée en ligne doit rester ouverte) ou MIT (permissive).
-3. **Hébergement de l'instance officielle** et **stockage des photos** (Cloudflare R2, Scaleway, S3…).
-4. **Documents légaux** : validation juridique des CGU et de la politique de confidentialité provisoires.
+## En attente
+
+1. **Dépôt dédié `kliche`** : la création de dépôt est refusée à l'intégration GitHub de cette session ; il doit être créé sur
+   github.com (vide, privé), puis le code `kliche/` y sera transféré.
+2. **Documents légaux** : validation juridique des CGU et de la politique de confidentialité provisoires.

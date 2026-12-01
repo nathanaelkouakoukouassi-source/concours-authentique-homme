@@ -5,7 +5,7 @@ import { Check } from 'lucide-react'
 import { Alert, Button } from '@kliche/ui'
 
 /** Bas de formulaire : erreur globale, confirmation d'enregistrement, bouton. */
-export function SaveBar({ formError, submitting, savedAt, label = 'Enregistrer', disabled, extra }: { formError: string | null; submitting: boolean; savedAt: number | null; label?: string; disabled?: boolean; extra?: ReactNode }) {
+export function SaveBar({ formError, submitting, savedAt, label = 'Enregistrer', disabled, extra, onSubmit }: { formError: string | null; submitting: boolean; savedAt: number | null; label?: string; disabled?: boolean; extra?: ReactNode; onSubmit?: () => void }) {
   const [showSaved, setShowSaved] = useState(false)
   useEffect(() => {
     if (!savedAt) return
@@ -25,7 +25,7 @@ export function SaveBar({ formError, submitting, savedAt, label = 'Enregistrer',
           ) : null}
         </span>
         {extra}
-        <Button type="submit" loading={submitting} disabled={disabled}>
+        <Button type={onSubmit ? 'button' : 'submit'} onClick={onSubmit} loading={submitting} disabled={disabled}>
           {label}
         </Button>
       </div>
